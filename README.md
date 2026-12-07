@@ -5,6 +5,12 @@ Você escolhe a espécie, o nome e as cores no PC, e o app instala no relógio p
 Sem root e sem Play Store. Segue a mesma lógica do [Galaxy Watch Live Wallpaper](https://github.com/bittenks/galaxy-watch-live-wallpaper):
 conexão ADB Wi-Fi, montagem e assinatura do APK no seu computador e instalação direta.
 
+![Aplicativo](docs/app.png)
+
+| No relógio (Galaxy Watch8, Wear OS 6) | Status |
+|---|---|
+| ![Bichinho no relógio](docs/watch-1.png) | ![Barras de status](docs/watch-2.png) |
+
 ## O bichinho
 
 - **Nasce de um ovo** e cresce sozinho: bebê no primeiro dia, jovem até o terceiro, adulto depois.
@@ -21,10 +27,12 @@ conexão ADB Wi-Fi, montagem e assinatura do APK no seu computador e instalaçã
 
 ## Usar
 
-1. Prepare o relógio como no Live Wallpaper: **Opções do desenvolvedor › Depuração ADB** e **Depuração sem fio**.
-2. Abra o app (`Iniciar.cmd` ou `npm start`), pareie e conecte no painel **Conexão**.
-3. Personalize na aba **Bichinho** e ajuste dificuldade, horário de sono e avisos em **Regras**.
-4. Clique em **Instalar no relógio**. O app abre sozinho no relógio e fica na lista de apps com o ícone do bichinho.
+1. Baixe `GalaxyWatchPet-<versão>-win-x64.zip` em [**Releases**](../../releases/latest), extraia e abra **`Galaxy Watch Pet.exe`**
+   (se o Windows avisar, clique em **Mais informações › Executar assim mesmo**).
+2. Prepare o relógio como no Live Wallpaper: **Opções do desenvolvedor › Depuração ADB** e **Depuração sem fio**.
+3. Pareie e conecte no painel **Conexão** (tutorial detalhado no [Live Wallpaper](https://github.com/bittenks/galaxy-watch-live-wallpaper#3-pareie-e-conecte-s%C3%B3-na-primeira-vez)).
+4. Personalize na aba **Bichinho** e ajuste dificuldade, horário de sono e avisos em **Regras**.
+5. Clique em **Instalar no relógio**. O app abre sozinho no relógio e fica na lista de apps com o ícone do bichinho.
 
 Na primeira geração o app baixa o que faltar (Android build-tools, plataforma Android e Java).
 A pasta de ferramentas é a mesma do Live Wallpaper (`%LOCALAPPDATA%\GalaxyWatchLiveWallpaper\tools`), então quem
@@ -71,7 +79,8 @@ Estrutura:
 - `src/main/adb.js`, `tools.js`, `util.js`, `store.js`: vindos do Live Wallpaper (conexão e ferramentas).
 - `src/renderer/`: interface e prévia.
 
-Testado no emulador Android (API 36) com a tela forçada em 480×480. Ainda não foi testado num Galaxy Watch físico.
+Testado num **Galaxy Watch8 44 mm (SM-L330), Wear OS 6 / One UI 8 Watch** e no emulador Android (API 36) com tela de 480×480.
+Deve funcionar em qualquer relógio com Wear OS 3 ou mais novo (Galaxy Watch4 em diante, Pixel Watch etc.).
 
 ## Licença
 

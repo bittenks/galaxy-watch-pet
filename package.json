@@ -31,6 +31,7 @@
       "LICENSE"
     ],
     "win": {
+      "icon": "assets/icon.png",
       "artifactName": "GalaxyWatchPet-${version}-win-x64.${ext}",
       "signExecutable": false
     }

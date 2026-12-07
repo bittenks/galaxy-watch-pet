@@ -143,6 +143,7 @@ function createWindow() {
     minHeight: 720,
     backgroundColor: '#0a0b0f',
     title: 'Galaxy Watch Pet',
+    icon: path.join(__dirname, '..', '..', 'assets', 'icon.png'),
     autoHideMenuBar: true,
     show: false,
     webPreferences: {
