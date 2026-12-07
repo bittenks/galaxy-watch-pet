@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'">
+  <title>Galaxy Watch Pet</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5c-4.4 0-7.5 3.6-7.5 8.2 0 4.4 3.2 8.8 7.5 8.8s7.5-4.4 7.5-8.8c0-4.6-3.1-8.2-7.5-8.2Z" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="9.3" cy="11.5" r="1.2" fill="currentColor"/><circle cx="14.7" cy="11.5" r="1.2" fill="currentColor"/><path d="M10.2 15.2c1.1.9 2.5.9 3.6 0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      <span>Galaxy Watch Pet</span>
+    </div>
+    <button class="conn-pill" id="connPill" type="button" data-state="disconnected" title="Status da conexão com o relógio">
+      <span class="dot"></span><span id="connPillText">Relógio desconectado</span>
+    </button>
+  </header>
+
+  <main class="workspace">
+    <!-- ============ Left: connection + logs ============ -->
+    <aside class="panel panel-left">
+      <section class="block" id="connBlock">
+        <div class="block-head">
+          <h2>Conexão</h2>
+          <button class="btn ghost small" id="btnReconnect" type="button">Reconectar</button>
+        </div>
+
+        <div class="device-card" id="deviceCard" hidden>
+          <div class="device-title" id="devTitle">—</div>
+          <dl class="device-grid">
+            <dt>Wear OS</dt><dd id="devWear">—</dd>
+            <dt>Android</dt><dd id="devAndroid">—</dd>
+            <dt>Tela</dt><dd id="devScreen">—</dd>
+            <dt>Serial</dt><dd id="devSerial" class="mono">—</dd>
+          </dl>
+          <button class="btn ghost small" id="btnDisconnect" type="button">Desconectar</button>
+        </div>
+
+        <div class="conn-form" id="connForm">
+          <div class="help">
+            No relógio: <b>Configurações › Opções do desenvolvedor</b>, ative <b>Depuração ADB</b> e <b>Depuração sem fio</b>.
+            Toque em <b>Parear novo dispositivo</b> para ver o código.
+          </div>
+          <div class="field-row">
+            <label class="field grow">
+              <span>Endereço IP</span>
+              <input id="inHost" type="text" inputmode="decimal" placeholder="192.168.0.20" autocomplete="off" spellcheck="false">
+            </label>
+          </div>
+          <div class="field-row">
+            <label class="field">
+              <span>Porta de pareamento</span>
+              <input id="inPairPort" type="number" min="1" max="65535" placeholder="37000">
+            </label>
+            <label class="field">
+              <span>Código</span>
+              <input id="inCode" type="text" inputmode="numeric" maxlength="6" placeholder="000000" autocomplete="off">
+            </label>
+          </div>
+          <button class="btn full" id="btnPair" type="button">Parear</button>
+          <div class="field-row">
+            <label class="field grow">
+              <span>Porta de conexão</span>
+              <input id="inPort" type="number" min="1" max="65535" placeholder="Porta exibida em Depuração sem fio">
+            </label>
+          </div>
+          <button class="btn full" id="btnConnect" type="button">Conectar</button>
+          <div class="discover">
+            <div class="discover-head">
+              <span>Na rede local</span>
+              <button class="btn ghost small" id="btnDiscover" type="button">Procurar</button>
+            </div>
+            <ul class="discover-list" id="discoverList">
+              <li class="muted">Clique em “Procurar” com a Depuração sem fio aberta no relógio.</li>
+            </ul>
+          </div>
+        </div>
+
+        <label class="switch-row">
+          <input type="checkbox" id="chkAutoReconnect" checked>
+          <span class="switch" aria-hidden="true"></span>
+          <span>Reconectar automaticamente</span>
+        </label>
+      </section>
+
+      <section class="block logs-block">
+        <div class="block-head">
+          <h2>Registro</h2>
+          <div class="seg tiny" id="logFilter">
+            <button type="button" class="on" data-v="all">Tudo</button>
+            <button type="button" data-v="error">Erros</button>
+          </div>
+          <button class="btn ghost small" id="btnCopyLogs" type="button" title="Copiar registro">Copiar</button>
+        </div>
+        <ol class="logs" id="logs" aria-live="polite"></ol>
+      </section>
+    </aside>
+
+    <!-- ============ Center: preview ============ -->
+    <section class="stage">
+      <div class="watch-wrap">
+        <div class="watch">
+          <canvas id="preview" width="480" height="480" aria-label="Prévia da tela do relógio"></canvas>
+        </div>
+      </div>
+
+      <div class="scene">
+        <div class="scene-row">
+          <span class="scene-label">Fase</span>
+          <div class="seg" id="segStage"></div>
+        </div>
+        <div class="scene-row">
+          <span class="scene-label">Humor</span>
+          <div class="seg" id="segMood"></div>
+        </div>
+        <p class="hint center">Prévia. No relógio o humor muda sozinho conforme você cuida (ou não) do bichinho.</p>
+      </div>
+    </section>
+
+    <!-- ============ Right: inspector ============ -->
+    <aside class="panel panel-right">
+      <nav class="tabs" role="tablist">
+        <button type="button" class="tab on" data-tab="pet" role="tab">Bichinho</button>
+        <button type="button" class="tab" data-tab="rules" role="tab">Regras</button>
+        <button type="button" class="tab" data-tab="guide" role="tab">Como cuidar</button>
+      </nav>
+
+      <div class="inspector">
+        <div class="tab-page on" data-page="pet">
+          <div class="group">
+            <label class="field">
+              <span>Nome</span>
+              <input id="inName" type="text" maxlength="14" spellcheck="false">
+            </label>
+          </div>
+          <div class="group">
+            <h3>Espécie</h3>
+            <div class="species" id="species"></div>
+          </div>
+          <div class="group">
+            <h3>Cores do bichinho</h3>
+            <label class="color-row"><span>Corpo</span><input type="color" data-key="bodyColor"></label>
+            <label class="color-row"><span>Barriga</span><input type="color" data-key="bellyColor"></label>
+            <label class="color-row"><span>Detalhes (bochechas, orelhas, espinhos)</span><input type="color" data-key="accentColor"></label>
+            <button class="btn ghost small" id="btnResetColors" type="button">Cores originais da espécie</button>
+          </div>
+          <div class="group">
+            <h3>Tela</h3>
+            <label class="color-row"><span>Fundo</span><input type="color" data-key="background"></label>
+            <label class="color-row"><span>Destaque dos botões</span><input type="color" data-key="uiAccent"></label>
+          </div>
+        </div>
+
+        <div class="tab-page" data-page="rules">
+          <div class="group">
+            <h3>Dificuldade</h3>
+            <div class="seg wide" data-key="difficulty" id="segDifficulty"></div>
+            <p class="hint" id="diffHint"></p>
+          </div>
+          <div class="group">
+            <h3>Hora de dormir</h3>
+            <div class="field-row">
+              <label class="field"><span>Dorme às</span><select data-key="sleepStart" data-num="1" id="selSleepStart"></select></label>
+              <label class="field"><span>Acorda às</span><select data-key="sleepEnd" data-num="1" id="selSleepEnd"></select></label>
+            </div>
+            <p class="hint">Dormindo, ele gasta menos energia e não manda avisos.</p>
+          </div>
+          <div class="group">
+            <h3>Ovo</h3>
+            <label class="field">
+              <span>Tempo para chocar</span>
+              <select data-key="hatchSeconds" data-num="1">
+                <option value="30">30 segundos</option>
+                <option value="60">1 minuto</option>
+                <option value="300">5 minutos</option>
+                <option value="1800">30 minutos</option>
+                <option value="3600">1 hora</option>
+              </select>
+            </label>
+          </div>
+          <div class="group">
+            <label class="switch-row"><input type="checkbox" data-key="notifications"><span class="switch"></span><span>Avisos no relógio quando ele precisar de algo</span></label>
+            <label class="switch-row"><input type="checkbox" data-key="allowDeath"><span class="switch"></span><span>Pode virar estrelinha se for abandonado</span></label>
+            <p class="hint">Com saúde zerada por 8 horas seguidas, o bichinho vai embora e você choca um ovo novo. Desligado, ele só fica doente e triste.</p>
+          </div>
+        </div>
+
+        <div class="tab-page" data-page="guide">
+          <ul class="guide">
+            <li><b>🍙 Comida</b> enche a barriga. Cheio demais, ele recusa.</li>
+            <li><b>🍬 Doce</b> deixa feliz, mas tira um pouco de saúde.</li>
+            <li><b>🎾 Brincar</b> abre o jogo “Pra que lado?”: adivinhe para onde ele vai olhar em 5 rodadas.</li>
+            <li><b>🧽 Limpar</b> tira o cocô. Sujeira acumulada deixa doente.</li>
+            <li><b>💊 Remédio</b> cura a doença. Sem doença, ele não gosta.</li>
+            <li><b>💤 Dormir</b> põe para tirar uma soneca quando a energia estiver baixa.</li>
+            <li><b>Toque no bichinho</b> para fazer carinho.</li>
+            <li><b>Toque no nome</b> (parte de cima da tela) para ver as barras de status.</li>
+            <li>Botões que piscam na cor de destaque indicam o que ele precisa agora.</li>
+            <li>Ele cresce sozinho: bebê no primeiro dia, jovem até o terceiro e adulto depois.</li>
+            <li>A vida continua com o app fechado. Ao atualizar o app pelo PC, o bichinho é mantido.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="build">
+        <label class="switch-row danger">
+          <input type="checkbox" id="chkReset">
+          <span class="switch"></span>
+          <span>Recomeçar do ovo (apaga o bichinho atual)</span>
+        </label>
+        <div class="build-actions">
+          <button class="btn primary" id="btnBuildInstall" type="button" disabled>Instalar no relógio</button>
+          <button class="btn ghost" id="btnBuildOnly" type="button" title="Gera o APK sem instalar">Só APK</button>
+        </div>
+        <div class="progress" id="progress" hidden>
+          <div class="progress-bar"><i id="progBar"></i></div>
+          <div class="progress-row"><span id="progText">Preparando…</span></div>
+        </div>
+        <div class="result" id="result" hidden></div>
+      </div>
+    </aside>
+  </main>
+
+  <script src="../shared/pet.js"></script>
+  <script src="preview.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

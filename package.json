@@ -1,0 +1,38 @@
+{
+  "name": "galaxy-watch-pet",
+  "productName": "Galaxy Watch Pet",
+  "version": "1.0.0",
+  "description": "Bichinho virtual (estilo Tamagotchi) para Galaxy Watch e Wear OS, personalizado no PC e instalado via ADB Wi-Fi.",
+  "main": "src/main/main.js",
+  "license": "MIT",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node scripts/start.js",
+    "build:watch": "node scripts/build-watch.js",
+    "smoke": "node scripts/smoke-build.js",
+    "dist": "electron-builder --win zip --x64 --publish never"
+  },
+  "devDependencies": {
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.0"
+  },
+  "author": "bittenks",
+  "build": {
+    "appId": "com.bittenks.galaxywatchpet",
+    "productName": "Galaxy Watch Pet",
+    "asar": false,
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "src/**/*",
+      "assets/**/*",
+      "package.json",
+      "LICENSE"
+    ],
+    "win": {
+      "artifactName": "GalaxyWatchPet-${version}-win-x64.${ext}",
+      "signExecutable": false
+    }
+  }
+}
